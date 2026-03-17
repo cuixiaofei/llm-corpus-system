@@ -1,0 +1,201 @@
+# 模型配置文件
+# 针对 mlx-community/Qwen3-8B-4bit 的微调配置
+
+# 基础模型配置
+model:
+  # 模型名称
+  name: "mlx-community/Qwen3-8B-4bit"
+  
+  # 模型类型
+  type: "qwen3"
+  
+  # 参数量
+  parameters: "8B"
+  
+  # 量化配置
+  quantization:
+    enabled: true
+    bits: 4
+    group_size: 128
+  
+  # 上下文长度
+  context_length: 32768
+  
+  # 特殊token配置
+  special_tokens:
+    pad_token: "<|endoftext|>"
+    eos_token: "<|im_end|>"
+    bos_token: "<|im_start|>"
+    
+  # 思考模式（Qwen3特有）
+  thinking_mode:
+    enabled: true
+    # 思考模式token
+    think_start: "<think>"
+    think_end: "</think>"
+    # 是否强制思考模式
+    force_thinking: false
+
+# LoRA微调配置
+lora:
+  # 是否启用LoRA
+  enabled: true
+  
+  # LoRA秩
+  rank: 8
+  
+  # LoRA缩放系数
+  alpha: 16
+  
+  # Dropout率
+  dropout: 0.05
+  
+  # 目标模块（只训练这些层）
+  target_modules:
+    - "q_proj"
+    - "v_proj"
+  
+  # 可选项（内存充足时启用）
+  # target_modules_extended:
+  #   - "q_proj"
+  #   - "k_proj"
+  #   - "v_proj"
+  #   - "o_proj"
+  #   - "gate_proj"
+  #   - "up_proj"
+  #   - "down_proj"
+
+# 训练配置
+training:
+  # 训练模式: sft, dpo, orpo
+  mode: "sft"
+  
+  # 优化器
+  optimizer:
+    type: "AdamW"
+    learning_rate: 0.00001  # 1e-5
+    weight_decay: 0.01
+    beta1: 0.9
+    beta2: 0.999
+    epsilon: 0.00000001  # 1e-8
+  
+  # 学习率调度
+  lr_scheduler:
+    type: "cosine"
+    warmup_steps: 100
+    min_lr_ratio: 0.1
+  
+  # 训练参数
+  num_epochs: 10
+  batch_size: 1
+  gradient_accumulation_steps: 4
+  max_seq_length: 1024
+  
+  # 验证配置
+  validation:
+    enabled: true
+    split_ratio: 0.1
+    eval_steps: 100
+  
+  # 检查点配置
+  checkpoint:
+    save_steps: 100
+    save_total_limit: 5
+    output_dir: "./checkpoints"
+  
+  # 日志配置
+  logging:
+    log_steps: 10
+    log_level: "INFO"
+
+# MLX特定配置（Apple Silicon）
+mlx:
+  # Metal内存限制 (GB)
+  metal_memory_limit: 12
+  
+  # 是否使用统一内存
+  use_unified_memory: true
+  
+  # 计算图优化
+  compile_graph: true
+  
+  # 流式传输
+  stream_output: true
+
+# 数据配置
+data:
+  # 数据格式: instruction, conversation, raw
+  format: "instruction"
+  
+  # 数据预处理
+  preprocessing:
+    # 是否添加系统提示
+    add_system_prompt: true
+    
+    # 系统提示内容
+    system_prompt: "You are a helpful assistant."
+    
+    # 是否打包样本（提高效率）
+    packing: false
+    
+    # 是否截断超长序列
+    truncation: true
+  
+  # 数据增强
+  augmentation:
+    enabled: false
+    techniques: []
+
+# 评估配置
+evaluation:
+  # 评估指标
+  metrics:
+    - "perplexity"
+    - "bleu"
+    - "rouge"
+  
+  # 评估数据集
+  eval_datasets: []
+  
+  # 生成配置
+  generation:
+    max_new_tokens: 256
+    temperature: 0.7
+    top_p: 0.9
+    top_k: 50
+    repetition_penalty: 1.1
+
+# 导出配置
+export:
+  # 导出格式: mlx, gguf, pytorch
+  format: "mlx"
+  
+  # 合并LoRA权重
+  merge_lora: true
+  
+  # 量化导出（可选）
+  quantization:
+    enabled: false
+    bits: 4
+  
+  # 输出路径
+  output_path: "./exported_model"
+
+# 推理配置
+inference:
+  # 推理模式: greedy, sampling
+  mode: "sampling"
+  
+  # 生成参数
+  generation:
+    max_tokens: 2048
+    temperature: 0.7
+    top_p: 0.9
+    top_k: 50
+    repetition_penalty: 1.1
+  
+  # 系统提示
+  system_prompt: "You are a helpful assistant."
+  
+  # 是否启用思考模式
+  enable_thinking: false
